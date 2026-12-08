@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>RWA Premium Tracker — Customizable Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f5f3; --surface:#ffffff; --surface-2:#eef1ee; --line:#dde2dd; --text:#111714; --muted:#47534d;
+    --accent:#0a6b4f; --accent-bg:#e6f4ee; --premium:#9a3412; --premium-bg:#fff1e6; --discount:#067647; --discount-bg:#e6f4ea;
+    --amber-bg:#fff8db; --amber-line:#e6c87a; --amber-text:#5c4300; --shadow:0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1210; --surface:#171d1a; --surface-2:#1e2622; --line:#2a3530; --text:#f2f5f3; --muted:#a8b5af; --accent:#2dd4a8; --accent-bg:#12332a; --premium:#fda47a; --premium-bg:#3a2113; --discount:#6ee7a8; --discount-bg:#123324; --amber-bg:#2e270f; --amber-line:#6b5a1f; --amber-text:#fde68a; --shadow:0 1px 3px rgba(0,0,0,.3); }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  button,select,input{ min-height:44px; font-family:inherit; }
+  input[type="number"],input[type="search"],input[type="text"]{font-size:16px}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  @media(min-width:720px){.wrap{padding:28px 24px 56px}}
+  .demo-banner{background:var(--amber-bg);border:1.5px solid var(--amber-line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+  .demo-banner strong{color:var(--amber-text);letter-spacing:.06em;font-size:12px;text-transform:uppercase}
+  .demo-banner p{margin:2px 0 0;font-size:15px;color:var(--text)}
+  .demo-dot{width:10px;height:10px;background:#eab308;border-radius:50%;margin-top:6px;flex-shrink:0;box-shadow:0 0 0 4px rgba(234,179,8,.18)}
+  .header{padding:22px 0 6px}
+  .header h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+  @media(min-width:720px){.header h1{font-size:44px}}
+  .header h1 span{color:var(--accent)}
+  .header p{font-size:17px;color:var(--muted);max-width:680px;margin:10px 0 0;line-height:1.55}
+  .header-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .pill{font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+  .pill.live{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  @media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+  .stat label{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .stat b{display:block;font-size:24px;line-height:1.1;margin-top:6px;letter-spacing:-.02em}
+  .stat span{font-size:14px;color:var(--muted);display:block;margin-top:4px}
+  .stat b.green{color:var(--discount)} .stat b.orange{color:var(--premium)}
+
+  /* Add box */
+  .addbox{background:var(--surface);border:1.5px solid var(--accent);border-radius:18px;padding:18px;margin-top:20px;box-shadow:var(--shadow)}
+  .addbox h2{margin:0;font-size:20px}
+  .addbox > p{margin:6px 0 0;color:var(--muted);font-size:15px}
+  .add-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .add-row input{flex:1 1 220px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surface);color:var(--text)}
+  .add-results{margin-top:12px;display:grid;gap:8px}
+  @media(min-width:720px){.add-results{grid-template-columns:1fr 1fr}}
+  .add-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+  .add-item b{font-size:15px} .add-item span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+  .btn{border:0;border-radius:999px;padding:0 18px;font-weight:800;font-size:14px;cursor:pointer;background:var(--accent);color:#fff;white-space:nowrap}
+  .btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+  .btn.small{min-height:40px;padding:0 14px}
+  .add-empty{font-size:14px;color:var(--muted);padding:8px 2px}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 14px}
+  .controls h2{font-size:20px;margin:0;flex:1 1 200px;letter-spacing:-.01em}
+  .seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+  .seg button{border:0;background:transparent;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+  .seg button.active{background:var(--text);color:var(--bg)}
+  select{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:0 14px;font-weight:700;font-size:14px}
+
+  .grid{display:grid;gap:14px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .sym{display:flex;gap:12px;align-items:center;min-width:0}
+  .avatar{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:11px;letter-spacing:.02em;flex-shrink:0;text-align:center;padding:2px}
+  .av-nvda{background:#dcfce7;color:#166534}.av-aapl{background:#e2e8f0;color:#0f172a}.av-tsla{background:#fee2e2;color:#991b1b}.av-gold{background:#fef9c3;color:#854d0e}.av-spy{background:#dbeafe;color:#1e40af}
+  .av-msft{background:#e0e7ff;color:#3730a3}.av-amzn{background:#ffedd5;color:#9a3412}.av-meta{background:#dbeafe;color:#1d4ed8}.av-googl{background:#fef3c7;color:#92400e}.av-amd{background:#fee2e2;color:#7f1d1d}.av-nflx{background:#111827;color:#fca5a5}.av-xag{background:#e5e7eb;color:#374151}.av-tbill{background:#d1fae5;color:#065f46}
+  @media(prefers-color-scheme: dark){ .av-msft{background:#312e81;color:#c7d2fe}.av-amzn{background:#431407;color:#fed7aa}.av-meta{background:#172554;color:#93c5fd}.av-googl{background:#451a03;color:#fde68a}.av-amd{background:#450a0a;color:#fca5a5}.av-nflx{background:#000;color:#fca5a5}.av-xag{background:#1f2937;color:#e5e7eb}.av-tbill{background:#022c22;color:#6ee7b7} }
+  .sym h3{margin:0;font-size:18px;line-height:1}
+  .sym p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+  .card-actions{display:flex;gap:6px;flex-shrink:0}
+  .icon-btn{width:44px;height:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:18px;cursor:pointer;display:grid;place-items:center;padding:0}
+  .icon-btn.remove{color:var(--premium);font-weight:800}
+  .badge{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px;padding:7px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+  .badge.prem{background:var(--premium-bg);color:var(--premium);border:1px solid color-mix(in srgb, var(--premium) 25%, transparent)}
+  .badge.disc{background:var(--discount-bg);color:var(--discount);border:1px solid color-mix(in srgb, var(--discount) 25%, transparent)}
+  .prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .price-box{background:var(--surface-2);border-radius:12px;padding:12px}
+  .price-box label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .price-box b{font-family:"IBM Plex Mono",monospace;font-size:18px;display:block;margin-top:2px}
+  .price-box span{font-size:13px;color:var(--muted)}
+  .bar-wrap{margin-top:14px}
+  .bar-labels{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .bar{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;position:relative}
+  .bar i{position:absolute;top:0;bottom:0;border-radius:999px}
+  .bar .center{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--muted);opacity:.5}
+  .card-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+  .card-foot b{font-family:"IBM Plex Mono",monospace}
+  .issuers{font-size:13px;color:var(--muted);line-height:1.5}
+  .issuers strong{color:var(--text)}
+  /* Holding form */
+  .holding-form{margin-top:14px;background:var(--surface-2);border-radius:12px;padding:12px}
+  .holding-form legend,.holding-form .hf-title{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .hf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hf-grid label{font-size:13px;font-weight:700;color:var(--muted);display:block}
+  .hf-grid input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface);color:var(--text);font-family:"IBM Plex Mono",monospace}
+  .hf-result{margin-top:10px;font-size:14px;line-height:1.5}
+  .hf-result b{font-family:"IBM Plex Mono",monospace}
+  .card-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .link-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:0 16px;font-weight:800;font-size:14px;cursor:pointer}
+  .link-btn.active{background:var(--text);color:var(--bg)}
+  /* History */
+  .history{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .history .sample-tag{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--amber-text);background:var(--amber-bg);border:1px solid var(--amber-line);padding:4px 8px;border-radius:999px;display:inline-block}
+  .hist-toggle{display:flex;gap:6px;margin:10px 0}
+  .hist-toggle button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:0 16px;font-weight:800;font-size:14px;cursor:pointer}
+  .hist-toggle button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .hist-chart{background:var(--surface-2);border-radius:12px;padding:10px;margin-top:10px}
+  .hist-chart h5{margin:0 0 6px;font-size:13px;color:var(--muted)}
+  .hist-chart svg{width:100%;height:auto;display:block}
+  .hist-stats{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;font-weight:700;margin-top:8px}
+  .hist-stats span b{font-family:"IBM Plex Mono",monospace}
+
+  .section{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:var(--shadow)}
+  .section h2{margin:0;font-size:20px;letter-spacing:-.01em}
+  .section > p{color:var(--muted);margin:6px 0 0;font-size:15px;line-height:1.55}
+  .chart{margin-top:18px;display:grid;gap:12px}
+  .chart-row{display:grid;grid-template-columns:56px 1fr 64px;align-items:center;gap:10px;font-size:14px;font-weight:700}
+  .chart-track{height:28px;background:var(--surface-2);border-radius:8px;position:relative;overflow:hidden}
+  .chart-track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
+  .chart-fill{position:absolute;top:5px;bottom:5px;border-radius:6px}
+  .chart-val{font-family:"IBM Plex Mono",monospace;text-align:right;font-size:14px}
+  .issuer-list{margin-top:16px;display:grid;gap:14px}
+  @media(min-width:720px){.issuer-list{grid-template-columns:1fr 1fr 1fr}}
+  .issuer{border:1px solid var(--line);border-radius:14px;padding:16px}
+  .issuer h4{margin:0;font-size:16px}
+  .issuer p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+  .share{height:8px;background:var(--surface-2);border-radius:999px;margin-top:12px;overflow:hidden}
+  .share i{display:block;height:100%;background:var(--accent);border-radius:999px}
+  .share-meta{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:6px}
+  .portfolio-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+  .total-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media(min-width:720px){.total-grid{grid-template-columns:repeat(4,1fr)}}
+  .total-box label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .total-box b{font-family:"IBM Plex Mono",monospace;font-size:22px;display:block;line-height:1.15;margin-top:2px}
+  .pnl{font-weight:800;font-size:14px}
+  .pnl.pos{color:var(--discount)} .pnl.neg{color:var(--premium)}
+  .holdings{margin-top:18px;display:grid;gap:12px}
+  .holding{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+  @media(min-width:720px){.holding{grid-template-columns:1.2fr .8fr .8fr .8fr;align-items:center}}
+  .holding h4{margin:0;font-size:17px}
+  .holding p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .kv label{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+  .kv b{font-family:"IBM Plex Mono",monospace;font-size:16px}
+  .insight{margin-top:16px;background:var(--accent-bg);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55}
+  .insight strong{color:var(--accent)}
+  .empty-port{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:15px;margin-top:16px}
+  .endpoints{margin-top:18px;display:grid;gap:10px}
+  @media(min-width:720px){.endpoints{grid-template-columns:1fr 1fr 1fr}}
+  code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--surface-2);padding:10px 12px;border-radius:10px;display:block;word-break:break-all;line-height:1.4;border:1px solid var(--line)}
+  .footer{margin-top:22px;font-size:14px;color:var(--muted);line-height:1.6;text-align:center}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="demo-banner" role="note">
+    <div class="demo-dot" aria-hidden="true"></div>
+    <div>
+      <strong>Demo — Sample Data</strong>
+      <p>All prices and history charts below are illustrative sample data for presentation only. In the final version, live prices will come from the CoinMarketCap API and update automatically. Your watchlist and holdings on this page live only in this tab — nothing is sent anywhere.</p>
+    </div>
+  </div>
+
+  <header class="header">
+    <h1>Are you overpaying for <span>tokenised stocks &amp; gold?</span></h1>
+    <p>Build your own watchlist: add the tokenised stocks, metals and T-Bills you care about, enter what you actually hold, and see the premium or discount — plus how it has moved over the last 7 and 30 days.</p>
+    <div class="header-meta">
+      <span class="pill live">● Demo preview — customizable</span>
+      <span class="pill" id="pillCount">5 assets tracked</span>
+      <span class="pill">13 assets available to add</span>
+      <span class="pill">Updated: Sample snapshot — 19 Nov 2026</span>
+      <span class="pill">Build with CMC — RWA Track</span>
+    </div>
+  </header>
+
+  <div class="stats" aria-label="Market summary" id="statsRow"></div>
+
+  <!-- Add / search -->
+  <section class="addbox" aria-labelledby="add-h">
+    <h2 id="add-h">Add your own asset</h2>
+    <p>Search the sample catalogue — stocks, gold, silver and a tokenised US Treasury / T-Bill. Tap <strong>+ Add</strong> to put it on your watchlist. Remove any card with ✕, and use ↑ ↓ on a card to reorder your list.</p>
+    <div class="add-row">
+      <label class="hidden" for="addSearch">Search assets to add</label>
+      <input type="search" id="addSearch" placeholder="Search: MSFT, silver, Tesla, T-Bill…" autocomplete="off" />
+      <button class="btn secondary" id="showAllBtn" type="button">Show all available</button>
+      <button class="btn secondary" id="resetBtn" type="button">Reset demo</button>
+    </div>
+    <div class="add-results" id="addResults" aria-live="polite"></div>
+  </section>
+
+  <div class="controls">
+    <h2>Tokenised vs. underlying</h2>
+    <div class="seg" role="group" aria-label="Filter assets">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="premium">Premium</button>
+      <button data-filter="discount">Discount</button>
+    </div>
+    <select id="sort" aria-label="Sort assets">
+      <option value="custom">My order (↑ ↓)</option>
+      <option value="premium-desc">Highest premium</option>
+      <option value="premium-asc">Lowest premium</option>
+      <option value="volume-desc">Highest volume</option>
+      <option value="name">Name A–Z</option>
+    </select>
+  </div>
+
+  <div class="grid" id="assetGrid"></div>
+  <p id="noResults" class="hidden" style="text-align:center;color:var(--muted);padding:20px 0;font-size:15px">No assets match this filter. Switch to “All” or add more assets above.</p>
+
+  <article class="card" style="margin-top:14px;background:var(--accent-bg);border-color:transparent">
+    <h3 style="margin:0;font-size:18px;line-height:1.3">How to read this</h3>
+    <p style="margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.6"><strong style="color:var(--text)">Premium</strong> = you pay more on-chain than the asset is worth in TradFi. <strong style="color:var(--text)">Discount</strong> = you pay less. A small premium (0–0.5%) is normal for liquidity. Above 1.5–2% is worth an alert. Enter a quantity and buy price on any card and it flows straight into <strong style="color:var(--text)">Your portfolio</strong> below.</p>
+  </article>
+
+  <!-- Premium chart -->
+  <section class="section" aria-labelledby="chart-h">
+    <h2 id="chart-h">Premium at a glance</h2>
+    <p>Zero is fair price. Bars to the right mean you overpay on-chain; bars to the left mean you get a discount. This updates as you add and remove assets.</p>
+    <div class="chart" id="glanceChart"></div>
+  </section>
+
+  <!-- Portfolio -->
+  <section class="section" aria-labelledby="port-h" style="border-color:var(--accent);border-width:1.5px">
+    <div class="portfolio-head">
+      <div><h2 id="port-h">Your portfolio</h2><p style="margin:6px 0 0">Built from the quantities and buy prices you enter on the cards above. Change any number and this updates instantly.</p></div>
+    </div>
+    <div class="total-grid" id="portfolioTotals"></div>
+    <div class="holdings" id="portfolioList"></div>
+    <div class="empty-port hidden" id="portfolioEmpty">No holdings yet. Enter a quantity greater than 0 and your buy price on any asset card above, and your portfolio will appear here.</div>
+    <div class="insight" id="portfolioInsight"></div>
+  </section>
+
+  <!-- Issuers -->
+  <section class="section" aria-labelledby="issuer-h">
+    <h2 id="issuer-h">Issuer breakdown</h2>
+    <p>Not all tokenised assets are created equal. The issuer holds the underlying shares, metal or Treasuries — so who issued your token matters.</p>
+    <div class="issuer-list">
+      <div class="issuer"><h4>Tether Gold (XAUT)</h4><p>Gold — backed by physical gold in vaults</p><div class="share"><i style="width:33%;background:#b45309"></i></div><div class="share-meta"><span>Share of tracked volume</span><span>33%</span></div></div>
+      <div class="issuer"><h4>Backed Finance (bTokens)</h4><p>Stocks &amp; ETFs — NVDAx, AAPLx, TSLAx, SPYx, MSFTx and more</p><div class="share"><i style="width:27%"></i></div><div class="share-meta"><span>Share of tracked volume</span><span>27%</span></div></div>
+      <div class="issuer"><h4>Paxos (PAXG)</h4><p>Gold — regulated, backed by allocated gold</p><div class="share"><i style="width:24%;background:#854d0e"></i></div><div class="share-meta"><span>Share of tracked volume</span><span>24%</span></div></div>
+      <div class="issuer"><h4>Ondo Finance (OUSG / USDY)</h4><p>US Treasuries &amp; stocks — T-Bills, NVDA, TSLA and others</p><div class="share"><i style="width:13%;background:#334155"></i></div><div class="share-meta"><span>Share of tracked volume</span><span>13%</span></div></div>
+      <div class="issuer"><h4>Swarm / others</h4><p>Stocks — AAPLx and long-tail listings</p><div class="share"><i style="width:6%;background:#64748b"></i></div><div class="share-meta"><span>Share of tracked volume</span><span>3%</span></div></div>
+      <div class="issuer"><h4>Kinesis / Silver tokens</h4><p>Silver (KAG / XAG) — backed by allocated silver</p><div class="share"><i style="width:10%;background:#6b7280"></i></div><div class="share-meta"><span>Share of tracked volume</span><span>~4%</span></div></div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="section" aria-labelledby="api-h">
+    <h2 id="api-h">How the live version will work</h2>
+    <p>In the final hackathon build, this demo data is replaced by live CoinMarketCap RWA endpoints — the add, holdings and history experience stays exactly the same, just fed by live quotes and historical data.</p>
+    <div class="endpoints">
+      <code>/v5/real-world-assets/quotes/latest<br><span style="color:var(--muted)">→ Tokenised price, 24h volume, % change</span></code>
+      <code>/v5/real-world-assets/assets/list<br><span style="color:var(--muted)">→ Full searchable list of tokenised RWAs</span></code>
+      <code>/v5/real-world-assets/info<br><span style="color:var(--muted)">→ Issuer, backing &amp; metadata</span></code>
+    </div>
+  </section>
+
+  <p class="footer">RWA Premium Tracker — Customizable demo for Build with CMC Hackathon 2026 (RWA Track)<br>Sample data only — not financial advice. Final version uses live CoinMarketCap API data.</p>
+</div>
+
+<script>
+var CATALOG = [
+  {id:'NVDA', token:'NVDAx', name:'NVIDIA', kind:'Tokenised stock', tokenPrice:158.42, underlying:155.46, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:4.2, issuers:'<strong>Backed 62%</strong> · Ondo 38%', av:'av-nvda', avText:'NVDA'},
+  {id:'AAPL', token:'AAPLx', name:'Apple', kind:'Tokenised stock', tokenPrice:271.80, underlying:270.10, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:2.8, issuers:'<strong>Backed 71%</strong> · Swarm 29%', av:'av-aapl', avText:'AAPL'},
+  {id:'TSLA', token:'TSLAx', name:'Tesla', kind:'Tokenised stock', tokenPrice:338.20, underlying:342.50, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:5.1, issuers:'<strong>Ondo 54%</strong> · Backed 46%', av:'av-tsla', avText:'TSLA'},
+  {id:'GOLD', token:'XAUT / PAXG', name:'Gold', kind:'Tokenised commodity', tokenPrice:3912.00, underlying:3885.00, underlyingLabel:'Spot XAU/USD', tokenNote:'Per troy ounce', volume:18.6, issuers:'<strong>Tether Gold 58%</strong> · Paxos 42%', av:'av-gold', avText:'GOLD'},
+  {id:'SPY', token:'SPYx', name:'S&P 500 ETF', kind:'Tokenised ETF', tokenPrice:672.40, underlying:670.90, underlyingLabel:'NYSE close', tokenNote:'On-chain / exchange', volume:1.9, issuers:'<strong>Backed 100%</strong>', av:'av-spy', avText:'SPY'},
+  {id:'MSFT', token:'MSFTx', name:'Microsoft', kind:'Tokenised stock', tokenPrice:514.85, underlying:512.30, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:3.1, issuers:'<strong>Backed 68%</strong> · Ondo 32%', av:'av-msft', avText:'MSFT'},
+  {id:'AMZN', token:'AMZNx', name:'Amazon', kind:'Tokenised stock', tokenPrice:239.10, underlying:238.40, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:2.2, issuers:'<strong>Backed 74%</strong> · Swarm 26%', av:'av-amzn', avText:'AMZN'},
+  {id:'META', token:'METAx', name:'Meta Platforms', kind:'Tokenised stock', tokenPrice:582.10, underlying:585.20, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:1.7, issuers:'<strong>Ondo 57%</strong> · Backed 43%', av:'av-meta', avText:'META'},
+  {id:'GOOGL', token:'GOOGLx', name:'Alphabet (Google)', kind:'Tokenised stock', tokenPrice:179.95, underlying:178.90, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:2.4, issuers:'<strong>Backed 66%</strong> · Ondo 34%', av:'av-googl', avText:'GOOGL'},
+  {id:'AMD', token:'AMDx', name:'AMD', kind:'Tokenised stock', tokenPrice:216.20, underlying:212.60, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:1.5, issuers:'<strong>Backed 61%</strong> · Ondo 39%', av:'av-amd', avText:'AMD'},
+  {id:'NFLX', token:'NFLXx', name:'Netflix', kind:'Tokenised stock', tokenPrice:938.20, underlying:945.50, underlyingLabel:'NASDAQ close', tokenNote:'On-chain / exchange', volume:1.1, issuers:'<strong>Backed 70%</strong> · Swarm 30%', av:'av-nflx', avText:'NFLX'},
+  {id:'XAG', token:'KAG / XAG', name:'Silver', kind:'Tokenised commodity', tokenPrice:48.65, underlying:48.20, underlyingLabel:'Spot XAG/USD', tokenNote:'Per troy ounce', volume:6.8, issuers:'<strong>Kinesis 55%</strong> · Tether 45%', av:'av-xag', avText:'XAG'},
+  {id:'TBILL', token:'OUSG', name:'US Treasury / T-Bill', kind:'Tokenised Treasury', tokenPrice:108.42, underlying:108.30, underlyingLabel:'NAV — short-term T-Bills', tokenNote:'Ondo OUSG', volume:9.4, issuers:'<strong>Ondo 100%</strong> · Backed by US Treasuries', av:'av-tbill', avText:'T-BILL'}
+];
+var byId = {}; CATALOG.forEach(function(a){ byId[a.id]=a; });
+function premiumOf(a){ return (a.tokenPrice - a.underlying)/a.underlying*100; }
+function fmt(n, dec){ if(dec===undefined) dec=2; return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+function fmtPct(n){ return (n>=0?'+':'−') + Math.abs(n).toFixed(2) + '%'; }
+function fmtSigned(n){ return (n>=0?'+':'−') + '$' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+var DEFAULT_ORDER = ['NVDA','AAPL','TSLA','GOLD','SPY'];
+var state = {
+  order: DEFAULT_ORDER.slice(),
+  holdings: { NVDA:{qty:6, buy:162.61}, GOLD:{qty:1.75, buy:3855} },
+  filter: 'all',
+  sort: 'custom',
+  historyOpen: {},
+  historyRange: {}
+};
+
+function seedRand(seedStr){
+  var s = 0; for(var i=0;i<seedStr.length;i++){ s = (s*31 + seedStr.charCodeAt(i)) >>> 0; }
+  return function(){ s = (s*1664525 + 1013904223) >>> 0; return s/4294967296; };
+}
+function historyFor(id, days){
+  var a = byId[id]; var rnd = seedRand(id + '-' + days);
+  var prem = premiumOf(a); var price = a.tokenPrice;
+  var premArr = [], priceArr = [];
+  var p = prem - (rnd()-0.5)*1.2; var pr = price * (1 - (rnd()-0.5)*0.06);
+  for(var i=0;i<days;i++){
+    var t = i/(days-1);
+    p = p + (prem - p)*0.18 + (rnd()-0.5)*0.55;
+    pr = pr + (price - pr)*0.16 + (rnd()-0.5)*price*0.012;
+    premArr.push(i===days-1 ? prem : p);
+    priceArr.push(i===days-1 ? price : pr);
+  }
+  return {prem: premArr, price: priceArr};
+}
+function svgChart(values, opts){
+  var w=320, h=90, pad=8;
+  var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+  if(opts.zero){ min = Math.min(min, 0); max = Math.max(max, 0); }
+  if(max-min < 0.001){ max = min + 1; }
+  var range = max-min; min -= range*0.15; max += range*0.15; range = max-min;
+  function X(i){ return pad + i*(w-2*pad)/(values.length-1); }
+  function Y(v){ return h-pad - (v-min)/range*(h-2*pad); }
+  var pts = values.map(function(v,i){ return X(i).toFixed(1)+','+Y(v).toFixed(1); }).join(' ');
+  var zeroLine = '';
+  if(opts.zero && min<0 && max>0){ var zy = Y(0).toFixed(1); zeroLine = '<line x1="'+pad+'" y1="'+zy+'" x2="'+(w-pad)+'" y2="'+zy+'" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>'; }
+  var lastX = X(values.length-1), lastY = Y(values[values.length-1]);
+  return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+opts.label+'">'+zeroLine+'<polyline fill="none" stroke="'+opts.color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/><circle cx="'+lastX+'" cy="'+lastY+'" r="4" fill="'+opts.color+'"/></svg>';
+}
+
+function visibleAssets(){
+  var list = state.order.map(function(id){ return byId[id]; }).filter(Boolean);
+  if(state.filter==='premium') list = list.filter(function(a){ return premiumOf(a)>=0; });
+  if(state.filter==='discount') list = list.filter(function(a){ return premiumOf(a)<0; });
+  if(state.sort==='premium-desc') list = list.slice().sort(function(x,y){ return premiumOf(y)-premiumOf(x); });
+  if(state.sort==='premium-asc') list = list.slice().sort(function(x,y){ return premiumOf(x)-premiumOf(y); });
+  if(state.sort==='volume-desc') list = list.slice().sort(function(x,y){ return y.volume-x.volume; });
+  if(state.sort==='name') list = list.slice().sort(function(x,y){ return x.name.localeCompare(y.name); });
+  return list;
+}
+
+function renderStats(){
+  var assets = state.order.map(function(id){ return byId[id]; });
+  var el = document.getElementById('statsRow');
+  if(!assets.length){ el.innerHTML = '<div class="stat" style="grid-column:1/-1"><label>Watchlist</label><b>No assets yet</b><span>Add one above to get started</span></div>'; return; }
+  var avg = assets.reduce(function(s,a){ return s+premiumOf(a); },0)/assets.length;
+  var cheapest = assets.slice().sort(function(x,y){ return premiumOf(x)-premiumOf(y); })[0];
+  var vol = assets.reduce(function(s,a){ return s+a.volume; },0);
+  var disc = assets.filter(function(a){ return premiumOf(a)<0; }).length;
+  el.innerHTML =
+    '<div class="stat"><label>Avg. premium</label><b class="'+(avg>=0?'orange':'green')+'">'+fmtPct(avg)+'</b><span>Across '+assets.length+' assets on your list</span></div>' +
+    '<div class="stat"><label>Cheapest right now</label><b class="green">'+cheapest.id+' '+fmtPct(premiumOf(cheapest))+'</b><span>'+(premiumOf(cheapest)<0?'Trading at a discount':'Lowest premium on your list')+'</span></div>' +
+    '<div class="stat"><label>24h volume</label><b>$'+vol.toFixed(1)+'M</b><span>Tokenised volume — your list only</span></div>' +
+    '<div class="stat"><label>At a discount</label><b>'+disc+' / '+assets.length+'</b><span>'+(assets.length-disc)+' at a premium</span></div>';
+  document.getElementById('pillCount').textContent = assets.length + (assets.length===1?' asset tracked':' assets tracked');
+}
+
+function renderCards(){
+  var grid = document.getElementById('assetGrid');
+  var list = visibleAssets();
+  document.getElementById('noResults').classList.toggle('hidden', list.length>0);
+  grid.innerHTML = list.map(function(a){
+    var prem = premiumOf(a); var isPrem = prem>=0;
+    var barW = Math.min(48, Math.abs(prem)/2*48);
+    var barStyle = isPrem ? 'left:50%;width:'+barW+'%;background:#ea580c' : 'left:'+(50-barW)+'%;width:'+barW+'%;background:#059669';
+    var h = state.holdings[a.id] || {qty:'', buy:''};
+    var qty = parseFloat(h.qty)||0; var buy = parseFloat(h.buy)||0;
+    var holdHtml = '';
+    if(qty>0){
+      var now = qty*a.tokenPrice, cost = qty*buy, und = qty*a.underlying, pnl = now-cost;
+      holdHtml = '<div class="hf-result">Now (tokenised) <b>'+fmt(now)+'</b> · Cost <b>'+fmt(cost)+'</b> · P&amp;L <b class="'+(pnl>=0?'pnl pos':'pnl neg')+'">'+fmtSigned(pnl)+'</b><br>Worth as underlying <b>'+fmt(und)+'</b> · Premium you hold <b>'+fmtSigned(now-und)+'</b></div>';
+    } else {
+      holdHtml = '<div class="hf-result" style="color:var(--muted)">Enter a quantity to add this to Your portfolio below.</div>';
+    }
+    var histHtml = '';
+    if(state.historyOpen[a.id]){
+      var days = state.historyRange[a.id] || 30;
+      var hist = historyFor(a.id, days);
+      var premMin = Math.min.apply(null, hist.prem), premMax = Math.max.apply(null, hist.prem);
+      var priceChange = (hist.price[hist.price.length-1]-hist.price[0])/hist.price[0]*100;
+      histHtml = '<div class="history">' +
+        '<span class="sample-tag">Sample history — demo data</span>' +
+        '<div class="hist-toggle" role="group" aria-label="History range for '+a.id+'">' +
+          '<button type="button" data-hist-range="7" data-id="'+a.id+'" class="'+(days===7?'active':'')+'">7 days</button>' +
+          '<button type="button" data-hist-range="30" data-id="'+a.id+'" class="'+(days===30?'active':'')+'">30 days</button>' +
+        '</div>' +
+        '<div class="hist-chart"><h5>Premium / discount — last '+days+' days (sample)</h5>' + svgChart(hist.prem, {color: isPrem?'#ea580c':'#059669', zero:true, label:a.id+' premium history'}) +
+        '<div class="hist-stats"><span>Range <b>'+fmtPct(premMin)+' to '+fmtPct(premMax)+'</b></span><span>Now <b>'+fmtPct(prem)+'</b></span></div></div>' +
+        '<div class="hist-chart"><h5>Tokenised price — last '+days+' days (sample)</h5>' + svgChart(hist.price, {color:'#0a6b4f', zero:false, label:a.id+' price history'}) +
+        '<div class="hist-stats"><span>Start <b>'+fmt(hist.price[0])+'</b></span><span>Now <b>'+fmt(a.tokenPrice)+'</b></span><span>Change <b>'+fmtPct(priceChange)+'</b></span></div></div>' +
+        '<p style="font-size:13px;color:var(--muted);margin:8px 0 0">Sample history generated for this demo to show the shape of the feature. The live version charts real CMC historical quotes.</p>' +
+      '</div>';
+    }
+    var idx = state.order.indexOf(a.id);
+    return '<article class="card" data-id="'+a.id+'">' +
+      '<div class="card-top"><div class="sym"><div class="avatar '+a.av+'">'+a.avText+'</div><div><h3>'+a.token+'</h3><p>'+a.name+' • '+a.kind+'</p></div></div>' +
+      '<div class="card-actions">' +
+        '<button type="button" class="icon-btn" data-move="-1" data-id="'+a.id+'" aria-label="Move '+a.id+' up" '+(idx<=0?'disabled style="opacity:.35"':'')+'>↑</button>' +
+        '<button type="button" class="icon-btn" data-move="1" data-id="'+a.id+'" aria-label="Move '+a.id+' down" '+(idx>=state.order.length-1?'disabled style="opacity:.35"':'')+'>↓</button>' +
+        '<button type="button" class="icon-btn remove" data-remove="'+a.id+'" aria-label="Remove '+a.id+' from watchlist">✕</button>' +
+      '</div></div>' +
+      '<div style="margin-top:10px"><span class="badge '+(isPrem?'prem':'disc')+'">'+fmtPct(prem)+' '+(isPrem?'premium':'discount')+'</span></div>' +
+      '<div class="prices"><div class="price-box"><label>Tokenised price</label><b>'+fmt(a.tokenPrice)+'</b><span>'+a.tokenNote+'</span></div>' +
+      '<div class="price-box"><label>Underlying '+a.id+'</label><b>'+fmt(a.underlying)+'</b><span>'+a.underlyingLabel+'</span></div></div>' +
+      '<div class="bar-wrap"><div class="bar-labels"><span>Discount</span><span>Fair price</span><span>Premium</span></div><div class="bar"><span class="center"></span><i style="'+barStyle+'"></i></div></div>' +
+      '<div class="card-foot"><span>24h volume <b>$'+a.volume.toFixed(1)+'M</b></span><span class="issuers">Issuers: '+a.issuers+'</span></div>' +
+      '<fieldset class="holding-form" style="border:0;margin-left:0;margin-right:0"><div class="hf-title">Your holding — '+a.token+'</div>' +
+      '<div class="hf-grid">' +
+        '<label>Quantity you hold<input type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 2.5" data-hold="qty" data-id="'+a.id+'" value="'+(h.qty===''?'':h.qty)+'"></label>' +
+        '<label>Your buy price ($)<input type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. '+a.tokenPrice.toFixed(2)+'" data-hold="buy" data-id="'+a.id+'" value="'+(h.buy===''?'':h.buy)+'"></label>' +
+      '</div>' + holdHtml + '</fieldset>' +
+      '<div class="card-btns"><button type="button" class="link-btn '+(state.historyOpen[a.id]?'active':'')+'" data-history="'+a.id+'">'+(state.historyOpen[a.id]?'Hide history':'History — 7d / 30d')+'</button></div>' +
+      histHtml +
+    '</article>';
+  }).join('');
+  bindCardEvents();
+}
+
+function renderGlance(){
+  var el = document.getElementById('glanceChart');
+  var assets = state.order.map(function(id){ return byId[id]; }).slice().sort(function(x,y){ return premiumOf(y)-premiumOf(x); });
+  if(!assets.length){ el.innerHTML = '<p style="color:var(--muted);font-size:15px;margin:0">Your watchlist is empty — add an asset above.</p>'; return; }
+  el.innerHTML = assets.map(function(a){
+    var prem = premiumOf(a); var w = Math.min(48, Math.abs(prem)/2*48);
+    var style = prem>=0 ? 'left:50%;width:'+w+'%;background:#ea580c' : 'left:'+(50-w)+'%;width:'+w+'%;background:#059669';
+    return '<div class="chart-row"><span>'+a.id+'</span><div class="chart-track"><div class="chart-fill" style="'+style+'"></div></div><span class="chart-val">'+fmtPct(prem)+'</span></div>';
+  }).join('');
+}
+
+function renderPortfolio(){
+  var rows = [];
+  var totTok=0, totCost=0, totUnd=0;
+  state.order.forEach(function(id){
+    var a = byId[id]; var h = state.holdings[id]; if(!h) return;
+    var qty = parseFloat(h.qty)||0; var buy = parseFloat(h.buy)||0;
+    if(qty<=0) return;
+    var now = qty*a.tokenPrice, cost = qty*buy, und = qty*a.underlying;
+    totTok+=now; totCost+=cost; totUnd+=und;
+    rows.push({a:a, qty:qty, buy:buy, now:now, cost:cost, und:und, pnl:now-cost});
+  });
+  var totalsEl = document.getElementById('portfolioTotals');
+  var listEl = document.getElementById('portfolioList');
+  var emptyEl = document.getElementById('portfolioEmpty');
+  var insightEl = document.getElementById('portfolioInsight');
+  if(!rows.length){
+    totalsEl.innerHTML = '<div class="total-box"><label>Total value (tokenised)</label><b>$0.00</b></div><div class="total-box"><label>Total cost</label><b>$0.00</b></div><div class="total-box"><label>Worth as underlying</label><b>$0.00</b></div><div class="total-box"><label>P&amp;L vs cost</label><b>$0.00</b></div>';
+    listEl.innerHTML=''; emptyEl.classList.remove('hidden');
+    insightEl.innerHTML = '<strong>How it works:</strong> Add a quantity and buy price on any card above. Your total value, cost, P&amp;L vs cost, and the premium you are holding vs the underlying all calculate here automatically.';
+    return;
+  }
+  emptyEl.classList.add('hidden');
+  var pnl = totTok-totCost; var pnlPct = totCost>0 ? pnl/totCost*100 : 0; var premHeld = totTok-totUnd;
+  totalsEl.innerHTML =
+    '<div class="total-box"><label>Total value (tokenised)</label><b>'+fmt(totTok)+'</b></div>' +
+    '<div class="total-box"><label>Total cost</label><b>'+fmt(totCost)+'</b></div>' +
+    '<div class="total-box"><label>Worth as underlying</label><b>'+fmt(totUnd)+'</b><span style="font-size:13px;color:var(--muted)">Premium held: '+fmtSigned(premHeld)+'</span></div>' +
+    '<div class="total-box"><label>P&amp;L vs cost</label><b class="'+(pnl>=0?'pnl pos':'pnl neg')+'">'+fmtSigned(pnl)+'</b><span class="'+(pnl>=0?'pnl pos':'pnl neg')+'">'+fmtPct(pnlPct)+' vs cost</span></div>';
+  listEl.innerHTML = rows.map(function(r){
+    var pnlPct2 = r.cost>0 ? r.pnl/r.cost*100 : 0;
+    return '<div class="holding"><div><h4>'+r.qty+' × '+r.a.token+' — '+r.a.name+'</h4><p>Bought at '+fmt(r.buy)+' · Cost '+fmt(r.cost)+'</p></div>' +
+    '<div class="kv"><label>Now (tokenised)</label><b>'+fmt(r.now)+'</b><br><span class="pnl '+(r.pnl>=0?'pos':'neg')+'">'+fmtSigned(r.pnl)+' ('+fmtPct(pnlPct2)+')</span></div>' +
+    '<div class="kv"><label>Worth as underlying</label><b>'+fmt(r.und)+'</b><br><span style="font-size:13px;color:var(--muted)">'+r.qty+' × '+fmt(r.a.underlying)+'</span></div>' +
+    '<div class="kv"><label>Premium you\'re holding</label><b>'+fmtSigned(r.now-r.und)+'</b><br><span style="font-size:13px;color:var(--muted)">Tokenised vs. underlying ('+fmtPct(premiumOf(r.a))+')</span></div></div>';
+  }).join('');
+  var best = rows.slice().sort(function(x,y){ return (y.pnl/(y.cost||1))-(x.pnl/(x.cost||1)); })[0];
+  var worstPrem = rows.slice().sort(function(x,y){ return premiumOf(y.a)-premiumOf(x.a); })[0];
+  insightEl.innerHTML = '<strong>What this tells you:</strong> Across '+rows.length+' holding'+(rows.length===1?'':'s')+' you are '+(pnl>=0?'up ':'down ')+'<strong>'+fmtSigned(pnl)+' ('+fmtPct(pnlPct)+')</strong> vs what you paid, and <strong>'+fmtSigned(premHeld)+'</strong> of your value is tokenised premium over the underlying. Your widest premium is '+worstPrem.a.id+' at '+fmtPct(premiumOf(worstPrem.a))+'. Strongest P&amp;L: '+best.a.id+' at '+fmtPct(best.cost>0?best.pnl/best.cost*100:0)+'. In the live version you would get an alert if any premium widens sharply.';
+}
+
+function renderAddResults(query){
+  var q = (query||'').trim().toLowerCase();
+  var available = CATALOG.filter(function(a){ return state.order.indexOf(a.id)===-1; });
+  var matches = available.filter(function(a){
+    if(!q) return true;
+    return (a.id+' '+a.token+' '+a.name+' '+a.kind).toLowerCase().indexOf(q)>-1;
+  });
+  var el = document.getElementById('addResults');
+  if(!available.length){ el.innerHTML = '<div class="add-empty">You have added every asset in the sample catalogue (13 of 13). Remove one with ✕ to swap it.</div>'; return; }
+  if(!matches.length){ el.innerHTML = '<div class="add-empty">No match for “'+query+'” in the sample catalogue. Try MSFT, AMZN, META, GOOGL, AMD, NFLX, silver / XAG, or T-Bill / OUSG.</div>'; return; }
+  el.innerHTML = matches.map(function(a){
+    return '<div class="add-item"><div><b>'+a.token+' — '+a.name+'</b><span>'+a.kind+' · '+fmtPct(premiumOf(a))+' · '+fmt(a.tokenPrice)+'</span></div><button type="button" class="btn small" data-add="'+a.id+'">+ Add</button></div>';
+  }).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('[data-add]'), function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-add');
+      if(state.order.indexOf(id)===-1) state.order.push(id);
+      renderAll(); renderAddResults(document.getElementById('addSearch').value);
+    });
+  });
+}
+
+function renderAll(){ renderStats(); renderCards(); renderGlance(); renderPortfolio(); }
+
+function bindCardEvents(){
+  var grid = document.getElementById('assetGrid');
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-remove]'), function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-remove');
+      state.order = state.order.filter(function(x){ return x!==id; });
+      delete state.historyOpen[id];
+      renderAll(); renderAddResults(document.getElementById('addSearch').value);
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-move]'), function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-id'); var d = parseInt(btn.getAttribute('data-move'),10);
+      var i = state.order.indexOf(id); var j = i+d;
+      if(j<0||j>=state.order.length) return;
+      var tmp = state.order[i]; state.order[i]=state.order[j]; state.order[j]=tmp;
+      if(state.sort!=='custom'){ state.sort='custom'; document.getElementById('sort').value='custom'; }
+      renderAll();
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-history]'), function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-history');
+      state.historyOpen[id] = !state.historyOpen[id];
+      if(!state.historyRange[id]) state.historyRange[id]=30;
+      renderCards();
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-hist-range]'), function(btn){
+    btn.addEventListener('click', function(){
+      state.historyRange[btn.getAttribute('data-id')] = parseInt(btn.getAttribute('data-hist-range'),10);
+      renderCards();
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-hold]'), function(inp){
+    inp.addEventListener('input', function(){
+      var id = inp.getAttribute('data-id'); var field = inp.getAttribute('data-hold');
+      if(!state.holdings[id]) state.holdings[id]={qty:'',buy:''};
+      state.holdings[id][field] = inp.value;
+      // Update only portfolio + this card's result text without full re-render (keeps focus)
+      renderPortfolio();
+      var card = inp.closest('.card'); if(!card) return;
+      var a = byId[id]; var h = state.holdings[id];
+      var qty = parseFloat(h.qty)||0; var buy = parseFloat(h.buy)||0;
+      var res = card.querySelector('.hf-result'); if(!res) return;
+      if(qty>0){ var now=qty*a.tokenPrice, cost=qty*buy, und=qty*a.underlying, pnl=now-cost;
+        res.innerHTML = 'Now (tokenised) <b>'+fmt(now)+'</b> · Cost <b>'+fmt(cost)+'</b> · P&amp;L <b class="'+(pnl>=0?'pnl pos':'pnl neg')+'">'+fmtSigned(pnl)+'</b><br>Worth as underlying <b>'+fmt(und)+'</b> · Premium you hold <b>'+fmtSigned(now-und)+'</b>';
+      } else { res.textContent = 'Enter a quantity to add this to Your portfolio below.'; res.style.color='var(--muted)'; }
+    });
+  });
+}
+
+// Controls
+Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function(btn){
+  btn.addEventListener('click', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function(b){ b.classList.remove('active'); });
+    btn.classList.add('active'); state.filter = btn.getAttribute('data-filter'); renderCards();
+  });
+});
+document.getElementById('sort').addEventListener('change', function(e){ state.sort = e.target.value; renderCards(); });
+document.getElementById('addSearch').addEventListener('input', function(e){ renderAddResults(e.target.value); });
+document.getElementById('showAllBtn').addEventListener('click', function(){ document.getElementById('addSearch').value=''; renderAddResults(''); document.getElementById('addSearch').focus(); });
+document.getElementById('resetBtn').addEventListener('click', function(){
+  state.order = DEFAULT_ORDER.slice();
+  state.holdings = { NVDA:{qty:6, buy:162.61}, GOLD:{qty:1.75, buy:3855} };
+  state.historyOpen = {}; state.historyRange = {}; state.filter='all'; state.sort='custom';
+  document.getElementById('sort').value='custom';
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function(b){ b.classList.toggle('active', b.getAttribute('data-filter')==='all'); });
+  document.getElementById('addSearch').value='';
+  renderAll(); renderAddResults('');
+});
+
+renderAll();
+renderAddResults('');
+</script>
+</body>
+</html>
